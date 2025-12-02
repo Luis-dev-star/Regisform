@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+
+	<head>
+		<title>Page Title</title>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+		<style>
+			* {box-sizing: border-box;
+			}
+
+				.container {
+				display: grid;
+				grid-template-columns: repeat(12, [col-start] 1fr);
+				gap:20px;
+				}
+
+				.nav ul {
+					list-style:none;
+						margin: 0;
+							padding: 0;
+				}
+					/*Arranges all objects in container */
+						.container > * {
+							border: 1px solid gold;
+							background-color: burlywood;
+							padding:10px;
+							grid-column: col-start / span 12;
+				}
+
+
+				@media (min-width: 576px) {
+					.sidebar {
+						grid-column: col-start / span 3;
+						grid-row: 3;
+					}
+
+						.ads{
+							grid-column: col-start / span 3;
+
+							}
+
+							.content, .footer {
+								grid-column: col-start 4, span 9;
+							}
+
+								nav-ul {
+									display: flex;
+									justify-content: space-between;
+
+								}
+
+				@media (min-width: 768px){
+					.nav {
+						grid-column: col-start / span 2;
+						grid-row: 2/4;
+					}
+						.content {
+							grid-column: col-start 3 /span 8;
+						}
+						.sidebar{
+							grid-column: col-start 11 /span 2;
+						}
+						.ads{
+							grid-column: col-start 11 / span 2;
+						}
+						.footer{
+							grid-column: col-start /span 12;
+							
+						}
+						nav-ul{
+							flex-direction: column;
+						}
+				}				
+
+				}
+				.pic{
+					background-color: red;
+  position: relative;
+  animation-name: myAnimation;
+  animation-duration: 10s;
+  animation-iteration-count: infinite;
+}
+
+@keyframes myAnimation {
+  0%   {left:0px; right:0px;}
+  20% {right:100px; left:100px;}
+ 
+  70%  {left:200px; right:200px;}
+ 
+ 
+				}
+
+		
+		</style>
+
+
+
+
+	</head>
+
+
+	<body>
+
+		<div class="container">
+			<header class="head" style="text-align: center;background: url(img_flwr.gif) right bottom no-repeat, url(paper.gif) left top repeat;text-shadow: 2px 2px orangered;">
+				<h1>Marianville Secondary School</h1>
+					<div class="pic" style="float: left;">  
+						<img src= "/Users/luis/Desktop/apple2.jpeg" width= 60px; height="60px">
+					</div>
+
+			</header>
+			<nav class="nav">
+				<ul>
+					<li><a href="www.google.com">Google</a></li>
+					<li><a href="www.yahoo.com">Yahoo</a></li>
+					<li><a href="www.bing.com">Bing</a></li>
+
+
+				</ul>
+			</nav>
+	
+
+			<div class="content">
+				<h1>Lesson: HTML Layout</h1>
+					<p> Here we display the sections in source order for screens less than 576 pixels wide.</p>
+
+						<p> Then, we go to a two column layout for screens between 576 and 767 pixels wide.</p>
+
+					<p>Then, we go to a three column layout for screens over 767 pixels wide. </p>
+
+				<p>Resize the browser window to see the responsive effect. </p>
+
+			</div>
+
+
+			<div class="sidebar">Sidebar</div>
+				<div class="ads">Ads</div>
+					<footer class="footer">The footer</footer>
+
+ß
+		</div>
+
+
+
+	</body>
+
+</html>
