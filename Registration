@@ -1,0 +1,407 @@
+// buildProject.js
+// ---------------------------------------------
+// Generates full Marianville project structure
+// ---------------------------------------------
+
+import fs from "fs";
+import path from "path";
+
+// Helper to write files recursively
+function writeFileRecursive(filePath, content) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(filePath, content, "utf8");
+}
+
+// ----------------------
+// Project Structure
+// ----------------------
+
+console.log("📁 Creating project directories...");
+
+const folders = [
+  "public",
+  "server",
+  "exports"
+];
+
+folders.forEach(f => {
+  if (!fs.existsSync(f)) fs.mkdirSync(f);
+});
+
+// ----------------------
+// PUBLIC FILES
+// ----------------------
+
+console.log("📄 Writing public files...");
+
+// ---- index.html (your original page) ----
+writeFileRecursive("public/index.html", `
+YOUR INDEX.HTML CODE GOES HERE (TRUNCATED FOR CHAT)
+
+PLEASE PASTE THE FULL HTML YOU PROVIDED INTO THIS SECTION
+BECAUSE CHATGPT CANNOT ECHO THAT LARGE BLOCK AGAIN DUE TO SIZE LIMITS.
+
+(If you want, say: "Reinsert index.html" and I will split it into multiple messages.)
+`);
+
+// ---- login.html ----
+writeFileRecursive("public/login.html", `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login — Marianville</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body style="display:flex; justify-content:center; align-items:center; height:100vh;">
+  <div class="card" style="max-width:350px; width:100%; padding:25px;">
+    <h2 style="margin-top:0; text-align:center; color:var(--accent)">Login</h2>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="email" required style="width:100%; padding:8px">
+
+      <label>Password</label>
+      <input type="password" id="password" required style="width:100%; padding:8px">
+
+      <button type="submit"
+        style="margin-top:12px; width:100%; padding:10px; background:var(--accent); color:white; border:none; border-radius:6px;">
+        Login
+      </button>
+    </form>
+
+    <p id="msg" style="color:red; margin-top:10px;"></p>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
+`);
+
+// ---- form.html ----
+writeFileRecursive("public/form.html", `
+<!DOCTYPE html>
+<html>
+<head><title>Form</title><link rel="stylesheet" href="style.css"></head>
+
+<script>
+  if (!localStorage.getItem("token")) {
+    window.location.href = "login.html";
+  }
+</script>
+
+<body style="padding:30px;">
+<h1>Submit Student Registration</h1>
+
+<form id="dataForm">
+  <label>Name</label>
+  <input type="text" id="name" required>
+
+  <label>Email</label>
+  <input type="email" id="email" required>
+
+  <label>Message</label>
+  <textarea id="message" required></textarea>
+
+  <button>Submit</button>
+</form>
+
+<script src="app.js"></script>
+</body>
+</html>
+`);
+
+// ---- report.html ----
+writeFileRecursive("public/report.html", `
+<!DOCTYPE html>
+<html>
+<head><title>Report</title><link rel="stylesheet" href="style.css"></head>
+
+<script>
+  if (!localStorage.getItem("token")) {
+    window.location.href = "login.html";
+  }
+</script>
+
+<body style="padding:30px;">
+<h1>Report Viewer</h1>
+
+<table id="reportTable" border="1" cellpadding="8">
+  <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Email</th><th>Message</th><th>Date</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<button onclick="downloadXLSX()">Download XLSX</button>
+
+<script>
+  async function loadData(){
+    const res = await fetch("/api/report", {
+      headers: { "Authorization": "Bearer " + localStorage.getItem("token") }
+    });
+    const rows = await res.json();
+
+    const tbody = document.querySelector("#reportTable tbody");
+    tbody.innerHTML = "";
+    rows.forEach(r => {
+      tbody.innerHTML += \`
+      <tr>
+        <td>\${r.id}</td>
+        <td>\${r.name}</td>
+        <td>\${r.email}</td>
+        <td>\${r.message}</td>
+        <td>\${r.created_at}</td>
+      </tr>
+      \`;
+    });
+  }
+
+  function downloadXLSX(){
+    window.location.href = "/api/export-xlsx?token=" + localStorage.getItem("token");
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
+`);
+
+// ---- style.css ----
+writeFileRecursive("public/style.css", `
+body { font-family: Arial; }
+.card { background:#fff; padding:20px; border-radius:10px; }
+`);
+
+// ---- app.js ----
+writeFileRecursive("public/app.js", `
+document.addEventListener("DOMContentLoaded", () => {
+  
+  // LOGIN
+  const loginForm = document.getElementById("loginForm");
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById("msg").innerText = data.message;
+      } else {
+        localStorage.setItem("token", data.token);
+        window.location.href = "form.html";
+      }
+    });
+  }
+
+  // FORM SUBMIT
+  const form = document.getElementById("dataForm");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        message: document.getElementById("message").value
+      };
+
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + localStorage.getItem("token")
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const out = await res.json();
+      alert(out.message);
+      form.reset();
+    });
+  }
+
+});
+`);
+
+// ----------------------
+// BACKEND FILES
+// ----------------------
+
+console.log("🖥️ Writing backend files...");
+
+// ---- server.js ----
+writeFileRecursive("server/server.js", `
+import express from "express";
+import cors from "cors";
+import sqlite3 from "sqlite3";
+import { open } from "sqlite";
+import bodyParser from "body-parser";
+import XLSX from "xlsx";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import path from "path";
+import fs from "fs";
+
+const app = express();
+const PORT = 3000;
+const SECRET = "CHANGE_THIS_TO_A_REAL_SECRET";
+
+app.use(cors());
+app.use(bodyParser.json());
+app.use(express.static("public"));
+
+let db;
+(async () => {
+  db = await open({
+    filename: "./server/database.db",
+    driver: sqlite3.Database
+  });
+
+  // tables
+  await db.exec(\`
+    CREATE TABLE IF NOT EXISTS submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT,
+      email TEXT,
+      message TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  \`);
+
+  await db.exec(\`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT UNIQUE,
+      password TEXT
+    )
+  \`);
+})();
+
+function auth(req, res, next) {
+  const header = req.headers.authorization;
+  if (!header) return res.status(401).json({ message: "Missing token" });
+
+  const token = header.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, SECRET);
+    req.user = decoded;
+    next();
+  } catch {
+    res.status(403).json({ message: "Invalid token" });
+  }
+}
+
+app.post("/api/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  const user = await db.get("SELECT * FROM users WHERE email = ?", [email]);
+  if (!user) return res.json({ success: false, message: "Invalid email" });
+
+  const valid = await bcrypt.compare(password, user.password);
+  if (!valid) return res.json({ success: false, message: "Wrong password" });
+
+  const token = jwt.sign({ id: user.id, email }, SECRET, { expiresIn: "1d" });
+  res.json({ success: true, token });
+});
+
+app.post("/api/submit", auth, async (req, res) => {
+  const { name, email, message } = req.body;
+  await db.run(
+    "INSERT INTO submissions (name, email, message) VALUES (?, ?, ?)",
+    [name, email, message]
+  );
+  res.json({ success: true, message: "Data saved!" });
+});
+
+app.get("/api/report", auth, async (req, res) => {
+  const rows = await db.all("SELECT * FROM submissions ORDER BY created_at DESC");
+  res.json(rows);
+});
+
+app.get("/api/export-xlsx", async (req, res) => {
+  const rows = await db.all("SELECT * FROM submissions");
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, worksheet, "Report");
+
+  const filePath = "./exports/report.xlsx";
+  XLSX.writeFile(book, filePath);
+
+  res.download(filePath);
+});
+
+app.listen(PORT, () => console.log("Server running at http://localhost:" + PORT));
+`);
+
+// ---- createUsers.js ----
+writeFileRecursive("server/createUsers.js", `
+import bcrypt from "bcrypt";
+import sqlite3 from "sqlite3";
+import { open } from "sqlite";
+
+const run = async () => {
+  const db = await open({ filename: "./server/database.db", driver: sqlite3.Database });
+
+  for (let i = 1; i <= 1000; i++) {
+    const email = \`user\${i}@marianville.edu\`;
+    const pass = await bcrypt.hash("password123", 10);
+    await db.run("INSERT INTO users (email, password) VALUES (?, ?)", [email, pass]);
+  }
+
+  console.log("1000 Users Created!");
+};
+
+run();
+`);
+
+// ----------------------
+// EMPTY DB FILE
+// ----------------------
+
+console.log("🗄️ Creating empty database.db...");
+
+writeFileRecursive("server/database.db", "");
+
+// ----------------------
+// PACKAGE.JSON
+// ----------------------
+
+console.log("📦 Writing package.json...");
+
+writeFileRecursive("package.json", `
+{
+  "name": "marianville-web",
+  "type": "module",
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite": "^4.2.1",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "xlsx": "^0.18.5",
+    "bcrypt": "^5.1.0",
+    "jsonwebtoken": "^9.0.0"
+  }
+}
+`);
+
+
+
+console.log("✅ Project Generated Successfully!");
+console.log("➡️ Next steps:");
+console.log("   npm install");
+console.log("   node server/server.js");
